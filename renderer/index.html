@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <title>VeloFTP</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Özel başlık çubuğu -->
+  <header class="titlebar">
+    <div class="brand">
+      <span class="logo">V</span>
+      <span class="brand-name">VeloFTP</span>
+    </div>
+    <div class="tb-drag"></div>
+    <div class="win-controls">
+      <button id="winMin" class="wc" title="Küçült" aria-label="Küçült">
+        <svg viewBox="0 0 10 10"><path d="M1 5h8" /></svg>
+      </button>
+      <button id="winMax" class="wc" title="Büyüt" aria-label="Büyüt">
+        <svg viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" /></svg>
+      </button>
+      <button id="winClose" class="wc close" title="Kapat" aria-label="Kapat">
+        <svg viewBox="0 0 10 10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" /></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Bağlantı araç çubuğu -->
+  <div class="toolbar">
+    <label class="field grow">
+      <span>Sunucu</span>
+      <input id="host" placeholder="ornek.com veya 192.168.1.10" />
+    </label>
+    <label class="field sm">
+      <span>Port</span>
+      <input id="port" value="22" />
+    </label>
+    <label class="field">
+      <span>Kullanıcı</span>
+      <input id="username" placeholder="kullanici" />
+    </label>
+    <label class="field">
+      <span>Kimlik</span>
+      <select id="authType">
+        <option value="password">Şifre</option>
+        <option value="key">SSH anahtarı</option>
+      </select>
+    </label>
+    <label class="field" id="pwRow">
+      <span>Şifre</span>
+      <input id="password" type="password" placeholder="••••••" />
+    </label>
+    <div class="keyrow hidden" id="keyRow">
+      <label class="field grow">
+        <span>Özel anahtar</span>
+        <div class="inline">
+          <input id="keyPath" placeholder="/home/user/.ssh/id_ed25519" />
+          <button id="browseKey" class="btn ghost">Gözat</button>
+        </div>
+      </label>
+      <label class="field">
+        <span>Parola</span>
+        <input id="passphrase" type="password" placeholder="(varsa)" />
+      </label>
+    </div>
+    <div class="actions">
+      <label class="chk"><input type="checkbox" id="remember" /> Şifreyi hatırla</label>
+      <button id="connectBtn" class="btn primary">Bağlan</button>
+      <button id="disconnectBtn" class="btn danger hidden">Kes</button>
+    </div>
+  </div>
+
+  <!-- Profil ve durum çubuğu -->
+  <div class="subbar">
+    <select id="profiles" title="Kayıtlı profiller">
+      <option value="">Kayıtlı profiller</option>
+    </select>
+    <input id="profileName" placeholder="Profil adı" />
+    <button id="saveProfile" class="btn ghost">Kaydet</button>
+    <button id="delProfile" class="btn ghost">Sil</button>
+    <span class="spacer"></span>
+    <label class="chk"><input type="checkbox" id="showHidden" /> Gizli dosyalar</label>
+    <span id="status" class="status">Bağlı değil</span>
+  </div>
+
+  <!-- Paneller -->
+  <main class="panes">
+    <section class="pane" data-side="local">
+      <div class="pane-head">
+        <button class="btn icon up" title="Üst klasör">↑</button>
+        <input class="path" id="local-path" title="Yol (Enter ile git)" />
+        <input class="filter" placeholder="Filtre" title="Ada göre filtrele" />
+        <input class="filter" placeholder="Filtre" title="Ada göre filtrele" />
+        <button class="btn icon refresh" title="Yenile">⟳</button>
+        <button class="btn icon newfile" title="Yeni dosya">📝</button>
+        <button class="btn icon mkdir" title="Yeni klasör">+</button>
+        <button class="btn icon rename" title="Yeniden adlandır">✎</button>
+        <button class="btn icon del" title="Sil">✕</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th data-key="name">Ad</th><th class="num" data-key="size">Boyut</th><th data-key="modify">Değiştirilme</th></tr>
+          </thead>
+          <tbody id="local-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="mid">
+      <button id="btnUpload" class="btn transfer" title="Seçili yerel öğeleri sunucuya yükle">→</button>
+      <span>Yükle</span>
+      <button id="btnDownload" class="btn transfer" title="Seçili uzak öğeleri bilgisayara indir">←</button>
+      <span>İndir</span>
+    </div>
+
+    <section class="pane" data-side="remote">
+      <div class="pane-head">
+        <button class="btn icon up" title="Üst klasör">↑</button>
+        <input class="path" id="remote-path" title="Yol (Enter ile git)" />
+        <input class="filter" placeholder="Filtre" title="Ada göre filtrele" />
+        <input class="filter" placeholder="Filtre" title="Ada göre filtrele" />
+        <button class="btn icon refresh" title="Yenile">⟳</button>
+        <button class="btn icon newfile" title="Yeni dosya">📝</button>
+        <button class="btn icon mkdir" title="Yeni klasör">+</button>
+        <button class="btn icon rename" title="Yeniden adlandır">✎</button>
+        <button class="btn icon del" title="Sil">✕</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th data-key="name">Ad</th><th class="num" data-key="size">Boyut</th><th data-key="modify">Değiştirilme</th></tr>
+          </thead>
+          <tbody id="remote-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Aktarımlar ve günlük -->
+  <section class="bottom">
+    <div class="panel">
+      <div class="panel-title">Aktarımlar</div>
+      <div class="transfers" id="transfers"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Günlük</div>
+      <div class="log" id="log"></div>
+    </div>
+  </section>
+
+  <!-- Kod editörü -->
+  <div id="editor" class="editor hidden">
+    <div class="editor-head">
+      <div id="editor-tabs" class="editor-tabs"></div>
+      <span class="spacer"></span>
+      <button id="editor-save" class="btn primary" title="Ctrl+S">Kaydet</button>
+      <button id="editor-close" class="btn ghost">Kapat</button>
+    </div>
+    <div id="editor-ext" class="editor-ext hidden">
+      <span>Bu dosya diskte/sunucuda başka biri tarafından değiştirildi.</span>
+      <button id="editor-reload" class="btn ghost">Yeniden yükle</button>
+      <button id="editor-ignore" class="btn ghost">Yok say</button>
+    </div>
+    <div id="editor-body" class="editor-body"></div>
+    <div class="editor-status">
+      <span id="ed-pos">Ln 1, Col 1</span>
+      <span id="ed-lines"></span>
+      <span id="ed-lang"></span>
+      <span>UTF-8</span>
+      <span class="spacer"></span>
+      <span id="ed-path" class="ed-path"></span>
+    </div>
+  </div>
+
+  <!-- Onay / metin giriş penceresi -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-box">
+      <h3 id="modal-title"></h3>
+      <p id="modal-msg"></p>
+      <input id="modal-input" class="hidden" />
+      <div class="modal-btns">
+        <button id="modal-cancel" class="btn ghost">İptal</button>
+        <button id="modal-alt" class="btn ghost hidden">Yeniden adlandır</button>
+        <button id="modal-ok" class="btn primary">Tamam</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/cm.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
